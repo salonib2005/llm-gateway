@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Gateway</title>
+<style>body{font:16px system-ui;max-width:760px;margin:auto;padding:24px;color-scheme:light dark}
+input,textarea,button{font:inherit;padding:8px;width:100%;box-sizing:border-box;margin:4px 0}
+pre{white-space:pre-wrap;border:1px solid #8886;padding:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:6px;text-align:left}</style>
+<h1>LLM Gateway</h1>
+<input id="key" type="password" placeholder="API key" aria-label="API key">
+<textarea id="prompt" rows="3" placeholder="Ask something" aria-label="Prompt"></textarea>
+<button id="send">Send</button><button id="admin">Show all users (admin)</button>
+<pre id="out">Replies appear here.</pre><h2>My usage</h2><pre id="use"></pre><div style="overflow-x:auto"><table id="tab"></table></div>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'x-api-key':$('key').value,'content-type':'application/json'},body:body&&JSON.stringify(body)});
+  const d=await r.json(); if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'Invalid input'); return d;
+}
+$('send').onclick=async()=>{
+  try{const d=await api('/chat',{prompt:$('prompt').value});$('out').textContent=d.answer+'\n\nModel: '+d.model+' | cost: $'+d.estimated_cost_usd}
+  catch(e){$('out').textContent=e.message}
+  try{$('use').textContent=JSON.stringify(await api('/usage'),null,2)}catch(e){$('use').textContent=e.message}
+};
+$('admin').onclick=async()=>{
+  try{const rows=await api('/admin/usage');$('tab').replaceChildren();
+    if(!rows.length){$('out').textContent='No requests yet.';return}
+    [Object.keys(rows[0]),...rows.map(Object.values)].forEach(r=>{const tr=$('tab').insertRow();r.forEach(v=>tr.insertCell().textContent=v)})}
+  catch(e){$('out').textContent=e.message}
+};
+</script></html>
