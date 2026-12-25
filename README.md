@@ -14,10 +14,3 @@ For a real model, set `LLM_BASE_URL` (OpenAI-compatible), `LLM_API_KEY`, `LLM_MO
 
 ## Design
 Request -> check API key -> check rate limit and budget -> call model -> log usage -> reply
-
-## Limitations
-- SQLite suits one instance; several instances need a shared store such as Redis and PostgreSQL.
-- Budget is checked before a call, so concurrent calls can overshoot it.
-- One provider at a time; no streaming; not yet deployed to a cloud.
-
-Built with AI assistance.
